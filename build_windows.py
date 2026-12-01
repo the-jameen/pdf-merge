@@ -11,6 +11,22 @@ import os
 from pathlib import Path
 
 
+def get_version():
+    """Get version from git tag, fallback to date."""
+    try:
+        result = subprocess.run(
+            ["git", "describe", "--tags", "--always"],
+            capture_output=True, text=True, cwd=script_dir
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    except Exception:
+        pass
+
+    from datetime import date
+    return f"dev-{date.today().isoformat()}"
+
+
 def build():
     script_dir = Path(__file__).parent
     gui_script = script_dir / "pdf_merge_gui.py"
@@ -19,6 +35,15 @@ def build():
     if not gui_script.exists():
         print("Error: pdf_merge_gui.py not found")
         return 1
+
+    # Get version
+    version = get_version()
+    print(f"Building version: {version}")
+
+    # Write version.txt for the GUI to read at runtime
+    version_file = script_dir / "version.txt"
+    version_file.write_text(version)
+    print(f"Written version.txt: {version}")
 
     # Force clean: remove all build artifacts first
     for path in [script_dir / "dist", script_dir / "build", script_dir / "PDF_Merge.spec"]:
@@ -44,7 +69,8 @@ def build():
         "--clean",             # Clean cache
         "--noconfirm",         # Overwrite output
         icon_arg,              # Icon (optional)
-        "--add-data", f"{cli_script}{os.pathsep}.",  # Include CLI module
+        "--add-data", f"{cli_script}{os.pathsep}.",      # Include CLI module
+        "--add-data", f"{version_file}{os.pathsep}.",    # Include version.txt
         str(gui_script),
     ]
 
@@ -62,6 +88,10 @@ def build():
     except FileNotFoundError:
         print("Error: PyInstaller not installed. Run: pip install pyinstaller")
         return 1
+    finally:
+        # Clean up version.txt after build
+        if version_file.exists():
+            version_file.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

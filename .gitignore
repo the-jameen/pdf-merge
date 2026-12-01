@@ -29,3 +29,4 @@ Thumbs.db
 # Project specific
 test_files/
 *.pdf
+version.txt

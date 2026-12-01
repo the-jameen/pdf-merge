@@ -22,15 +22,42 @@ sys.path.insert(0, str(Path(__file__).parent))
 from pdf_merge import merge_pdfs
 
 
+def get_version():
+    """Get version from version.txt (set by build) or git tag, fallback to date."""
+    # 1. Check version.txt (created by build script)
+    version_file = Path(__file__).parent / "version.txt"
+    if version_file.exists():
+        return version_file.read_text().strip()
+
+    # 2. Try git describe (for development)
+    try:
+        import subprocess
+        result = subprocess.run(
+            ["git", "describe", "--tags", "--always"],
+            capture_output=True, text=True, cwd=Path(__file__).parent
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    except Exception:
+        pass
+
+    # 3. Fallback: date-based
+    from datetime import date
+    return f"dev-{date.today().isoformat()}"
+
+
 class PDFMergeApp:
-    BUILD_VERSION = "2026-12-01"
+    BUILD_VERSION = get_version()
 
     def __init__(self, root):
         self.root = root
-        self.root.title(f"PDF Merge v{self.BUILD_VERSION}")
+        self.root.title(f"PDF Merge {self.BUILD_VERSION}")
         self.root.geometry("560x520")
         self.root.resizable(True, True)
         self.root.minsize(520, 480)
+
+        # Set window icon
+        self.set_window_icon()
 
         # Center window
         self.center_window()
@@ -44,6 +71,15 @@ class PDFMergeApp:
         # Enable drag-and-drop if available
         if HAS_DND:
             self.enable_drag_drop()
+
+    def set_window_icon(self):
+        """Set the window icon from pdf_merge.ico if present."""
+        icon_path = Path(__file__).parent / "pdf_merge.ico"
+        if icon_path.exists():
+            try:
+                self.root.iconbitmap(str(icon_path))
+            except Exception:
+                pass  # Icon loading failed silently
 
     def center_window(self):
         self.root.update_idletasks()
