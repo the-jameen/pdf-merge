@@ -77,7 +77,8 @@ python pdf_merge_gui.py
 2. **Reorder:** Select a file, use **⬆ Up / ⬇ Down** buttons
 3. **Remove:** Select a file, click **➖ Remove**
 4. **Output name:** Enter filename (default: `merged.pdf`)
-5. **Merge:** Click **Merge PDFs** — form auto-clears for next batch
+5. **Select Folder:** Optionally select output folder
+6. **Merge:** Click **Merge PDFs** — form auto-clears for next batch
 
 **Keyboard shortcuts:**
 - `Delete` — Remove selected file
