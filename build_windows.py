@@ -51,11 +51,11 @@ def build():
     try:
         result = subprocess.run(cmd, check=True, capture_output=True, text=True)
         print(result.stdout)
-        print("✅ Build successful!")
+        print("Build successful!")
         print(f"Executable: {script_dir / 'dist' / 'PDF_Merge.exe'}")
         return 0
     except subprocess.CalledProcessError as e:
-        print("❌ Build failed!")
+        print("Build failed!")
         print(e.stdout)
         print(e.stderr)
         return 1
