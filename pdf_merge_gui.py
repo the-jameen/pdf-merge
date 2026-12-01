@@ -109,7 +109,7 @@ class PDFMergeApp:
 
         row = 0
         # Title
-        title = Label(self.root, text=f"PDF Merge v{self.BUILD_VERSION}", font=("Segoe UI", 18, "bold"))
+        title = Label(self.root, text=f"PDF Merge {self.BUILD_VERSION}", font=("Segoe UI", 18, "bold"))
         title.grid(row=row, column=0, pady=(20, 5), sticky="ew")
         row += 1
 

@@ -68,9 +68,10 @@ def build():
         "--windowed",          # No console window (GUI app)
         "--clean",             # Clean cache
         "--noconfirm",         # Overwrite output
-        icon_arg,              # Icon (optional)
+        icon_arg,              # Icon for EXE file (Windows Explorer)
         "--add-data", f"{cli_script}{os.pathsep}.",      # Include CLI module
         "--add-data", f"{version_file}{os.pathsep}.",    # Include version.txt
+        "--add-data", f"{script_dir / 'pdf_merge.ico'}{os.pathsep}.",  # Include ICO for runtime window icon
         str(gui_script),
     ]
 
