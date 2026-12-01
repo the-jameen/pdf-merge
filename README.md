@@ -85,19 +85,7 @@ python pdf_merge_gui.py
 
 ## Building the Windows Executable
 
-### Option 1: Automated (GitHub Actions) — Recommended
-
-Free for public repositories. No local Windows machine needed.
-
-1. Push a version tag:
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-2. GitHub Actions builds on `windows-latest` runner
-3. Release created automatically with `PDF_Merge.exe` + SHA256
-
-### Option 2: Local Build (Windows)
+Local Build (Windows)
 
 **Prerequisites:**
 - Windows 10/11
@@ -128,54 +116,6 @@ dist\PDF_Merge.exe
 
 **Output:** `dist/PDF_Merge.exe` (~15 MB, standalone)
 
-### Option 3: Build on Linux/macOS (Cross-compile)
-
-⚠️ **Not supported** — PyInstaller creates platform-specific binaries. You must build on Windows for a Windows `.exe`.
-
-### Build Script Details
-
-`build_windows.py` does:
-- Cleans `dist/`, `build/`, `*.spec` before building
-- Bundles `pdf_merge.py` (CLI) into the exe
-- Uses `--onefile --windowed` for single-file GUI app
-- Optional: uses `pdf_merge.ico` if present
-
-**Customize icon:**
-1. Add `pdf_merge.ico` (256×256, multi-resolution) to repo root
-2. Rebuild — script auto-detects it
-
-## Troubleshooting Build Issues
-
-| Issue | Fix |
-|-------|-----|
-| **Exe too large (>30 MB)** | Rebuild in clean venv with only `pypdf pyinstaller tkinterdnd2` |
-| **Missing DLL errors** | Run on clean Windows VM; PyInstaller bundles runtime |
-| **Antivirus flags exe** | False positive; submit to AV vendor; code sign for reputation |
-| **Drag & drop not working** | Install `tkinterdnd2`; works on Windows 10/11 |
-| **Icon not showing** | Ensure `pdf_merge.ico` is valid multi-res ICO; rebuild |
-
-## Distribution Checklist
-
-- [ ] Test on clean Windows VM (no Python, no dev tools)
-- [ ] Verify drag & drop works
-- [ ] Verify merge output opens in Edge/Adobe Reader
-- [ ] Generate SHA256: `Get-FileHash dist\PDF_Merge.exe -Algorithm SHA256`
-- [ ] (Optional) Code sign with EV certificate for SmartScreen
-- [ ] Create GitHub Release with exe + checksum
-
-## Project Structure
-
-```
-pdf-merge/
-├── pdf_merge.py           # CLI entry point
-├── pdf_merge_gui.py       # GUI entry point (tkinter)
-├── build_windows.py       # PyInstaller build script
-├── pdf_merge.ico          # Optional: app icon
-├── .github/workflows/     # GitHub Actions CI/CD
-├── test_files/            # Ignored (local test PDFs)
-├── .gitignore
-└── README.md
-```
 
 ## Why This Exists
 
