@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 
 
-def get_version():
+def get_version(script_dir):
     """Get version from git tag, fallback to date."""
     try:
         result = subprocess.run(
@@ -37,7 +37,7 @@ def build():
         return 1
 
     # Get version
-    version = get_version()
+    version = get_version(script_dir)
     print(f"Building version: {version}")
 
     # Write version.txt for the GUI to read at runtime
