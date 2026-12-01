@@ -125,6 +125,22 @@ Most PDF tools are bloated, require Acrobat, or upload files to the cloud. This 
 
 Distributed under the MIT License. See `LICENSE` for more information.
 
+## ⚠️ Antivirus False Positives
+
+**Windows Defender / Chrome may flag `PDF_Merge.exe` as a virus.**
+
+This is a **false positive** — the exe is built with [PyInstaller](https://pyinstaller.org/) which bundles the Python runtime into a single executable. Heuristic scanners often flag this because:
+- It's an unsigned single-file executable
+- It self-extracts at runtime (standard PyInstaller behavior)
+- No code-signing certificate (costs $100–300/yr)
+
+**To verify authenticity:**
+1. Verify the SHA256 checksum matches the release notes
+2. Build from source yourself ([instructions](#build-windows-executable))
+3. Submit to [Microsoft](https://www.microsoft.com/en-us/wdsi/filesubmission) for re-analysis
+
+We do not code-sign due to certificate costs. The source is fully auditable — you can verify every line.
+
 ## Contributing
 
 1. Fork
