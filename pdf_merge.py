@@ -15,8 +15,8 @@ except ImportError:
     sys.exit(1)
 
 
-def merge_pdfs(input_files: list[Path], output_name: str) -> Path:
-    """Merge multiple PDF files into one, saving in the same directory as the first input file."""
+def merge_pdfs(input_files: list[Path], output_name: str, output_dir: Path = None) -> Path:
+    """Merge multiple PDF files into one, saving in the specified directory or first input file's directory."""
 
     if not input_files:
         raise ValueError("At least one input file required")
@@ -26,8 +26,9 @@ def merge_pdfs(input_files: list[Path], output_name: str) -> Path:
         if not f.exists():
             raise FileNotFoundError(f"Input file {i} not found: {f}")
 
-    # Determine output directory (same as first input file)
-    output_dir = input_files[0].parent
+    # Determine output directory
+    if output_dir is None:
+        output_dir = input_files[0].parent
     output_path = output_dir / output_name
 
     # Ensure output has .pdf extension

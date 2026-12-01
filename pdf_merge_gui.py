@@ -194,15 +194,26 @@ class PDFMergeApp:
         self.file_listbox.bind("<<ListboxSelect>>", self.on_selection_change)
         self.file_listbox.bind("<Double-Button-1>", lambda e: self.add_files())
 
-        # Output name
+        # Output location
         out_frame = Frame(self.root)
         out_frame.grid(row=row, column=0, sticky="ew", padx=30, pady=(10, 5))
         out_frame.columnconfigure(0, weight=1)
-        Label(out_frame, text="Output filename:", font=("Segoe UI", 9)).grid(row=0, column=0, sticky="w")
+        out_frame.columnconfigure(1, weight=0)
+
+        Label(out_frame, text="Output folder:", font=("Segoe UI", 9)).grid(row=0, column=0, sticky="w")
+        self.output_dir_var = StringVar(value="")  # Empty = use first file's folder
+        self.output_dir_entry = Entry(out_frame, textvariable=self.output_dir_var,
+                                       font=("Segoe UI", 10))
+        self.output_dir_entry.grid(row=1, column=0, sticky="ew", pady=(3, 0))
+        self.browse_dir_btn = Button(out_frame, text="Browse", font=("Segoe UI", 8),
+                                      command=self.browse_output_dir, width=8, cursor="hand2")
+        self.browse_dir_btn.grid(row=1, column=1, padx=(5, 0), pady=(3, 0))
+
+        Label(out_frame, text="Output filename:", font=("Segoe UI", 9)).grid(row=2, column=0, sticky="w", pady=(8, 0))
         self.output_var = StringVar(value="merged.pdf")
         self.output_entry = Entry(out_frame, textvariable=self.output_var,
                                    font=("Segoe UI", 10))
-        self.output_entry.grid(row=1, column=0, sticky="ew", pady=(3, 0))
+        self.output_entry.grid(row=3, column=0, sticky="ew", pady=(3, 0))
         row += 1
 
         # Merge button - prominent
@@ -269,6 +280,17 @@ class PDFMergeApp:
         if added:
             self.update_ui_state()
             self.show_status(f"Added {added} file(s)")
+
+    def browse_output_dir(self):
+        """Open folder picker for output directory."""
+        initial_dir = Path(self.files[0]).parent if self.files else Path.home()
+        dir_path = filedialog.askdirectory(
+            title="Select output folder",
+            initialdir=initial_dir
+        )
+        if dir_path:
+            self.output_dir_var.set(dir_path)
+            self.show_status(f"Output folder: {dir_path}")
 
     def add_files(self):
         paths = filedialog.askopenfilenames(
@@ -351,6 +373,7 @@ class PDFMergeApp:
         self.files.clear()
         self.file_listbox.delete(0, END)
         self.output_var.set("merged.pdf")
+        self.output_dir_var.set("")
         self.update_ui_state()
         self.show_status("Ready for next merge")
 
@@ -375,6 +398,16 @@ class PDFMergeApp:
         if not output_name.lower().endswith('.pdf'):
             output_name += '.pdf'
 
+        # Get output directory (optional - uses first file's folder if empty)
+        output_dir = self.output_dir_var.get().strip()
+        if output_dir:
+            output_dir = Path(output_dir)
+            if not output_dir.exists():
+                messagebox.showerror("Error", f"Output folder does not exist: {output_dir}")
+                return
+        else:
+            output_dir = None  # Will use first file's folder
+
         # Disable UI during merge
         self.merge_btn.config(state=DISABLED, text="Merging...")
         self.root.config(cursor="watch")
@@ -383,7 +416,8 @@ class PDFMergeApp:
         try:
             output_path = merge_pdfs(
                 [Path(f) for f in self.files],
-                output_name
+                output_name,
+                output_dir
             )
             self.show_status(f"✓ Merged {len(self.files)} files! Saved to: {output_path}")
             messagebox.showinfo("Success",
