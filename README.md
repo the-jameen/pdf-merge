@@ -183,7 +183,7 @@ Most PDF tools are bloated, require Acrobat, or upload files to the cloud. This 
 
 ## License
 
-MIT — do whatever you want.
+Distributed under the MIT License. See `LICENSE` for more information.
 
 ## Contributing
 
