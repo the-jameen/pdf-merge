@@ -27,7 +27,7 @@ jobs:
       - name: Install dependencies
         run: |
           pip install --upgrade pip
-          pip install pypdf pyinstaller tkinterdnd2
+          pip install -r requirements.txt
 
       - name: Build executable
         run: python build_windows.py
