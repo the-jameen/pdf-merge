@@ -33,21 +33,33 @@ jobs:
         run: python build_windows.py
 
       - name: Verify executable
+        shell: pwsh
         run: |
-          ls -la dist/
+          Get-ChildItem dist/
           # Quick smoke test - just verify it starts (will exit with error in headless CI but shows no missing DLLs)
           # Use timeout to kill it after 2 seconds
-          timeout 2 dist\PDF_Merge.exe 2>&1 || true
+          try { Start-Process -FilePath "dist\PDF_Merge.exe" -Wait -TimeoutSec 2 } catch { }
 
       - name: Get version from tag
         id: version
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
 
       - name: Generate checksums
+        shell: pwsh
         run: |
           cd dist
           Get-FileHash PDF_Merge.exe -Algorithm SHA256 | ForEach-Object { $_.Hash } > PDF_Merge.exe.sha256
-          cat PDF_Merge.exe.sha256
+          Get-Content PDF_Merge.exe.sha256
+
+      - name: Generate checksums
+        id: checksum
+        shell: pwsh
+        run: |
+          cd dist
+          $hash = Get-FileHash PDF_Merge.exe -Algorithm SHA256 | ForEach-Object { $_.Hash }
+          $hash > PDF_Merge.exe.sha256
+          echo "sha256=$hash" >> $env:GITHUB_OUTPUT
+          Write-Host $hash
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
