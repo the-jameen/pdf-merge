@@ -24,8 +24,14 @@ from pdf_merge import merge_pdfs
 
 def get_version():
     """Get version from version.txt (set by build) or git tag, fallback to date."""
+    # Determine base path: PyInstaller extracts to sys._MEIPASS, dev uses __file__
+    if getattr(sys, 'frozen', False):
+        base_path = Path(sys._MEIPASS)
+    else:
+        base_path = Path(__file__).parent
+
     # 1. Check version.txt (created by build script)
-    version_file = Path(__file__).parent / "version.txt"
+    version_file = base_path / "version.txt"
     if version_file.exists():
         return version_file.read_text().strip()
 
@@ -34,7 +40,7 @@ def get_version():
         import subprocess
         result = subprocess.run(
             ["git", "describe", "--tags", "--always"],
-            capture_output=True, text=True, cwd=Path(__file__).parent
+            capture_output=True, text=True, cwd=base_path
         )
         if result.returncode == 0 and result.stdout.strip():
             return result.stdout.strip()
@@ -44,6 +50,13 @@ def get_version():
     # 3. Fallback: date-based
     from datetime import date
     return f"dev-{date.today().isoformat()}"
+
+
+def get_resource_path(filename):
+    """Get path to bundled resource (works in dev and PyInstaller)."""
+    if getattr(sys, 'frozen', False):
+        return Path(sys._MEIPASS) / filename
+    return Path(__file__).parent / filename
 
 
 class PDFMergeApp:
@@ -74,7 +87,7 @@ class PDFMergeApp:
 
     def set_window_icon(self):
         """Set the window icon from pdf_merge.ico if present."""
-        icon_path = Path(__file__).parent / "pdf_merge.ico"
+        icon_path = get_resource_path("pdf_merge.ico")
         if icon_path.exists():
             try:
                 self.root.iconbitmap(str(icon_path))
